@@ -1,16 +1,22 @@
 module MyMonad.MyMonad where
 
-class MyFunctor f where
-  myFmap :: (a -> b) -> f a -> f b
-  (<<$) :: a -> f b -> f a
-  (<<$) = myFmap . const
+import Prelude hiding (
+  Applicative,
+  Functor,
+  fmap,
+  liftA2,
+  pure,
+  (<$),
+ )
 
-class (MyFunctor f) => MyApplicative f where
-  myPure :: a -> f a
-  myLiftA2 :: (a -> b -> c) -> f a -> f b -> f c
+class Functor f where
+  fmap :: (a -> b) -> f a -> f b
+  (<$) :: a -> f b -> f a
+  (<$) = fmap . const
 
-myLiftA :: (MyApplicative f) => (a -> b) -> f a -> f b
-myLiftA f = myLiftA2 id (myPure f)
+class (Functor f) => Applicative f where
+  pure :: a -> f a
+  liftA2 :: (a -> b -> c) -> f a -> f b -> f c
 
 data Page a b = Page
   { dom :: a
@@ -18,12 +24,12 @@ data Page a b = Page
   }
   deriving (Eq, Show)
 
-instance MyFunctor (Page a) where
-  myFmap f (Page d c) = Page d (f c)
+instance Functor (Page a) where
+  fmap f (Page d c) = Page d (f c)
 
 testPage :: IO ()
 testPage = do
   let p = Page (1 :: Int) "Hello"
   print p
   let f = (++ ", World!")
-  print $ myFmap f p
+  print $ fmap f p
